@@ -2,6 +2,7 @@ import Express from 'express';
 import meter from '../prometheus/meter';
 import logger from '@reactory/server-core/logging';
 import { Attributes } from '@opentelemetry/api';
+import { routeLabel } from './routeLabel';
 
 /**
  * Enhanced Prometheus middleware with comprehensive Node.js and Express metrics
@@ -151,19 +152,13 @@ const ReactoryPrometheus = (app: Express.Application) => {
     // Track active requests
     activeRequests.add(1);
 
-    // Track request size
+    // Request size, recorded with the response once the route is known (routeLabel)
     const requestSize = parseInt(req.headers['content-length'] || '0', 10);
-    if (requestSize > 0) {
-      httpRequestSize.record(requestSize, {
-        method: req.method,
-        route: req.route?.path || req.path,
-      });
-    }
 
     // Build attributes for metrics
     const getAttributes = (statusCode?: number): Attributes => ({
       method: req.method,
-      route: req.route?.path || req.path,
+      route: routeLabel(req),
       status_code: statusCode ? statusCode.toString() : 'unknown',
       status_class: statusCode ? `${Math.floor(statusCode / 100)}xx` : 'unknown',
     });
@@ -182,6 +177,13 @@ const ReactoryPrometheus = (app: Express.Application) => {
         status_class: `${Math.floor(res.statusCode / 100)}xx`,
       });
       httpRequestDuration.record(duration, attributes);
+
+      if (requestSize > 0) {
+        httpRequestSize.record(requestSize, {
+          method: req.method,
+          route: attributes.route,
+        });
+      }
 
       // Track response size
       const responseSize = parseInt(res.getHeader('content-length') as string || '0', 10);
