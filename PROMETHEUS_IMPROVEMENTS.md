@@ -30,6 +30,11 @@ The improved OTLP configuration (`reactory.inst.otlp.improved.ts`) enables **aut
 
 ### 1. HTTP Metrics (Express Middleware)
 
+The `route` label is the matched Express route pattern with its router's mount path, such as
+`/api/users/:id`, or `unmatched` for a request no route matched (static files, responses sent by
+middleware, 404s). It is never the raw request path, which would add a series for every distinct URL
+(`middleware/routeLabel.ts`).
+
 #### `http_requests_total` (Counter)
 **Purpose**: Track total number of HTTP requests  
 **Labels**: `method`, `route`, `status_code`, `status_class`  
