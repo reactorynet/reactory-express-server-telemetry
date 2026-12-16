@@ -3,6 +3,7 @@ import graph from "./graphql";
 import routes from "./routes";
 import TelemetryQueryService from "./services/TelemetryQueryService";
 import TelemetryStreamService from "./services/TelemetryStreamService";
+import env from './env';
 
 // Export telemetry class and types
 export { 
@@ -21,6 +22,7 @@ const ReactoryTelemetryModule: Reactory.Server.IReactoryModule = {
   version: "1.0.0",
   nameSpace: "reactory",
   priority: 1,
+  env,
   cli: [],
   clientPlugins: [],
   dependencies: [],
